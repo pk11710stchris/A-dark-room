@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>The Dragon's Ember</title>
+    <style>
+        body { background: #0a0a0a; color: #ddd; font-family: monospace; display: flex; padding: 50px; }
+        #left-panel { width: 300px; border-right: 1px solid #444; padding-right: 20px; }
+        #center-panel { flex-grow: 1; padding: 0 50px; text-align: center; }
+        #log { height: 200px; overflow-y: auto; text-align: left; border-top: 1px solid #444; margin-top: 20px; padding-top: 10px; font-size: 0.9em; color: #888; }
+        button { background: none; border: 1px solid #444; color: #ddd; padding: 10px 20px; cursor: pointer; margin: 5px; }
+        button:hover { background: #222; }
+        button:disabled { color: #444; border-color: #222; cursor: default; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div id="left-panel">
+        <h3>Dragon Stats</h3>
+        <p>Stage: <span id="stage">Hatchling</span></p>
+        <p>Heat: <span id="heat">0</span></p>
+        <p>Gold: <span id="gold">0</span></p>
+        <div id="upgrades" class="hidden">
+            <h4>Evolutions</h4>
+            <button id="btn-evolve" onclick="evolve()">Develop Wings (50 Heat)</button>
+        </div>
+    </div>
+    <div id="center-panel">
+        <h2 id="status">The cave is freezing.</h2>
+        <button id="btn-stoke" onclick="stokeFire()">Breathe Ember</button>
+        <div id="log"></div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
+Use code with caution.
+
+2. Core Gameplay Logic (JavaScript)
+This script handles the incremental growth and the transition from a "frozen cave" to an evolving dragon.
+javascript
+let state = {
+    heat: 0,
+    gold: 0,
+    stage: 0, // 0: Hatchling, 1: Fledgling, 2: Drake, 3: Great Wyrm
+    unlockedEvolve: false
+};
+
+const stages = ["Hatchling", "Fledgling", "Drake", "Great Wyrm"];
+
+function log(message) {
+    const logEl = document.getElementById('log');
+    logEl.innerHTML = `<div>${message}</div>` + logEl.innerHTML;
+}
+
+function stokeFire() {
+    state.heat += 1;
+    document.getElementById('heat').innerText = state.heat;
+    
+    // Unfolding mechanics
+    if (state.heat === 5 && !state.unlockedEvolve) {
+        log("The ember glows. You feel a strange strength in your scales.");
+        document.getElementById('status').innerText = "The cave is warming.";
+    }
+    
+    if (state.heat >= 10) {
+        document.getElementById('upgrades').classList.remove('hidden');
+        state.unlockedEvolve = true;
+    }
+}
+
+function evolve() {
+    if (state.heat >= 50 && state.stage < stages.length - 1) {
+        state.heat -= 50;
+        state.stage += 1;
+        
+        document.getElementById('heat').innerText = state.heat;
+        document.getElementById('stage').innerText = stages[state.stage];
+        
+        log(`You have evolved into a ${stages[state.stage]}!`);
+        
+        if (state.stage === 1) {
+            document.getElementById('btn-stoke').innerText = "Scavenge for Gold";
+            document.getElementById('btn-stoke').onclick = scavenge;
+            document.getElementById('btn-evolve').innerText = "Harden Scales (200 Gold)";
+        }
+    } else {
+        log("Not enough heat to evolve yet.");
+    }
+}
+
+function scavenge() {
+    let found = Math.floor(Math.random() * 5);
+    state.gold += found;
+    document.getElementById('gold').innerText = state.gold;
+    if (found > 0) log(`You brought back ${found} gold to your hoard.`);
+}
